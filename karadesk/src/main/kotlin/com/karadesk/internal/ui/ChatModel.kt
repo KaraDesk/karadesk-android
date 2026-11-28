@@ -308,3 +308,9 @@ internal class ChatModel(
         private const val MAX_IMAGE_DIMENSION = 2_560
     }
 }
+
+internal fun awaitingChoice(messages: List<Message>): Boolean {
+    val last = messages.lastOrNull() ?: return false
+
+    return !last.isFromContact && last.components.any { it.hidesComposer && it.answer == null }
+}

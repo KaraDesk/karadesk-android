@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karadesk.R
+import com.karadesk.internal.model.CanvasTone
 import com.karadesk.internal.model.AuthorKind
 import com.karadesk.internal.model.Conversation
 import com.karadesk.internal.model.HomeCard
@@ -133,6 +134,7 @@ internal fun HomeScreen(store: MessengerStore, router: Router, onClose: () -> Un
                         is HomeCard.Help -> HelpCard(card, router)
                         is HomeCard.Link -> LinkCard(card)
                         is HomeCard.Text -> TextCard(card)
+                        is HomeCard.Integration -> IntegrationCard(card, router)
                     }
                 }
 
@@ -369,6 +371,48 @@ private fun LinkCard(card: HomeCard.Link) {
 
     CardRow(card.title, card.description, Modifier.clickableWithRole { openUrl(context, card.url) }) {
         Icon(KaraDeskIcons.ArrowOutward, null, tint = brand.tint, modifier = Modifier.size(20.dp))
+    }
+}
+
+@Composable
+private fun IntegrationCard(card: HomeCard.Integration, router: Router) {
+    val palette = KaraDeskTheme.palette
+    val summary = card.summary
+    val dot = (summary?.tone ?: CanvasTone.NEUTRAL).color(palette.secondaryText)
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier
+            .card()
+            .clickableWithRole { router.push(Route.Integration(card.installId, card.title)) }
+            .padding(horizontal = 20.dp, vertical = 18.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(card.title, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = palette.secondaryText)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(9.dp).clip(CircleShape).background(dot))
+                Text(
+                    summary?.title ?: stringResource(R.string.karadesk_integration_see_status),
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 16.sp,
+                    color = palette.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            summary?.subtitle?.takeIf { it.isNotEmpty() }?.let {
+                Text(
+                    it,
+                    fontSize = 14.sp,
+                    color = palette.secondaryText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 17.dp),
+                )
+            }
+        }
+        Icon(KaraDeskIcons.ChevronRight, null, tint = palette.tertiaryText, modifier = Modifier.size(20.dp))
     }
 }
 

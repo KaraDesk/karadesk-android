@@ -151,6 +151,15 @@ internal sealed interface HomeCard {
 
     data class Text(override val id: String, val title: String?, val body: String) : HomeCard
 
+    data class Integration(
+        override val id: String,
+        val installId: Long,
+        val title: String,
+        val summary: Summary?,
+    ) : HomeCard {
+        data class Summary(val title: String, val subtitle: String?, val tone: CanvasTone)
+    }
+
     data class ArticleLink(val id: Long, val title: String)
 
     companion object {
@@ -176,6 +185,20 @@ internal sealed interface HomeCard {
                     buttonLabel = json.str("button_label"),
                 )
                 "text" -> Text(id, json.str("title"), json.str("body", ""))
+                "integration" -> {
+                    val name = json.obj("integration")?.str("name") ?: return null
+
+                    Integration(
+                        id = id,
+                        installId = json.long("install_id") ?: return null,
+                        title = json.str("title")?.takeIf { it.isNotEmpty() } ?: name,
+                        summary = json.obj("summary")?.let { summary ->
+                            summary.str("title")?.let {
+                                Integration.Summary(it, summary.str("subtitle"), CanvasTone.from(summary.str("tone")))
+                            }
+                        },
+                    )
+                }
                 else -> null
             }
         }

@@ -141,6 +141,13 @@ internal object Requests {
         requiresSession = false,
     )
 
+    fun integration(spaceId: String, appId: String, installId: Long) = ApiRequest(
+        HttpMethod.GET,
+        "/v1/messenger/apps/$appId/integrations/$installId",
+        query = listOf("space_id" to spaceId),
+        requiresSession = false,
+    )
+
     fun article(helpCenterId: Long, articleId: Long) =
         ApiRequest(HttpMethod.GET, "/v1/public/help-centers/$helpCenterId/articles/$articleId", requiresSession = false)
 

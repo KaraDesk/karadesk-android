@@ -10,6 +10,7 @@ import com.karadesk.internal.model.Conversation
 import com.karadesk.internal.model.ConversationPreview
 import com.karadesk.internal.model.ConversationState
 import com.karadesk.internal.model.ConversationThread
+import com.karadesk.internal.model.IntegrationScreen
 import com.karadesk.internal.model.InteractionResult
 import com.karadesk.internal.model.Message
 import com.karadesk.internal.model.MessageAuthor
@@ -397,6 +398,9 @@ internal class MessengerStore(
     // Requests
 
     suspend fun help(request: ApiRequest) = client.send(request, null)
+
+    suspend fun integration(installId: Long): IntegrationScreen? =
+        (client.send(Requests.integration(spaceId, appId, installId), null) as? JsonObject)?.let(IntegrationScreen::from)
 
     suspend fun authorized(request: ApiRequest): kotlinx.serialization.json.JsonElement {
         val token = session().token

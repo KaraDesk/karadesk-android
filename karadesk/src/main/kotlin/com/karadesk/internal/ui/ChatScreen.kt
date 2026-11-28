@@ -230,6 +230,7 @@ internal fun ChatScreen(store: MessengerStore, router: Router, route: Route.Chat
                     stringResource(R.string.karadesk_conversation_ended),
                     if (store.rules.allowNew) stringResource(R.string.karadesk_start_new_conversation) else null,
                 ) { router.replaceTop(Route.Chat(null, null)) }
+                awaitingChoice(messages) -> FooterNotice(stringResource(R.string.karadesk_choose_option), null) {}
                 else -> Composer(model)
             }
         }

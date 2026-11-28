@@ -94,6 +94,7 @@ internal sealed interface MessageComponent {
     val id: String
     val fallbackText: String?
     val answer: ComponentAnswer?
+    val hidesComposer: Boolean
 
     val isRenderable: Boolean
         get() = true
@@ -105,6 +106,7 @@ internal sealed interface MessageComponent {
         val prompt: String?,
         val row: Boolean,
         val buttons: List<ComponentButton>,
+        override val hidesComposer: Boolean = false,
     ) : MessageComponent
 
     data class Articles(
@@ -112,6 +114,7 @@ internal sealed interface MessageComponent {
         override val fallbackText: String?,
         override val answer: ComponentAnswer?,
         val articles: List<ComponentArticle>,
+        override val hidesComposer: Boolean = false,
     ) : MessageComponent
 
     data class Input(
@@ -126,6 +129,7 @@ internal sealed interface MessageComponent {
         val saveTo: String?,
         val echo: Boolean,
         val action: ComponentAction,
+        override val hidesComposer: Boolean = false,
     ) : MessageComponent {
         val answerLabel: String?
             get() {
@@ -142,6 +146,7 @@ internal sealed interface MessageComponent {
         val body: String?,
         val imageUrl: String?,
         val buttons: List<ComponentButton>,
+        override val hidesComposer: Boolean = false,
     ) : MessageComponent
 
     data class Unknown(
@@ -149,6 +154,7 @@ internal sealed interface MessageComponent {
         override val fallbackText: String?,
         override val answer: ComponentAnswer?,
         val type: String,
+        override val hidesComposer: Boolean = false,
     ) : MessageComponent {
         override val isRenderable: Boolean
             get() = !fallbackText.isNullOrBlank()
@@ -159,6 +165,7 @@ internal sealed interface MessageComponent {
             val id = json.str("id") ?: return null
             val fallbackText = json.str("fallback_text")
             val answer = json.obj("answer")?.let(ComponentAnswer::from)
+            val hidesComposer = json.str("composer") == "hidden"
 
             return when (val type = json.str("type", "")) {
                 "buttons" -> Buttons(
@@ -168,8 +175,9 @@ internal sealed interface MessageComponent {
                     prompt = json.str("prompt"),
                     row = json.str("layout") == "row",
                     buttons = json.list("buttons", ComponentButton::from),
+                    hidesComposer = hidesComposer,
                 )
-                "articles" -> Articles(id, fallbackText, answer, json.list("articles", ComponentArticle::from))
+                "articles" -> Articles(id, fallbackText, answer, json.list("articles", ComponentArticle::from), hidesComposer)
                 "input" -> Input(
                     id = id,
                     fallbackText = fallbackText,
@@ -182,6 +190,7 @@ internal sealed interface MessageComponent {
                     saveTo = json.str("save_to"),
                     echo = json.bool("echo", false),
                     action = json.obj("action")?.let(ComponentAction::from) ?: ComponentAction.none,
+                    hidesComposer = hidesComposer,
                 )
                 "card" -> Card(
                     id = id,
@@ -191,8 +200,9 @@ internal sealed interface MessageComponent {
                     body = json.str("body"),
                     imageUrl = json.url("image_url"),
                     buttons = json.list("buttons", ComponentButton::from),
+                    hidesComposer = hidesComposer,
                 )
-                else -> Unknown(id, fallbackText, answer, type)
+                else -> Unknown(id, fallbackText, answer, type, hidesComposer)
             }
         }
     }
