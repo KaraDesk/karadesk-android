@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karadesk.R
+import com.karadesk.internal.model.CardTarget
 import com.karadesk.internal.model.MessageAttachment
 import com.karadesk.internal.store.MessengerStore
 import kotlinx.coroutines.delay
@@ -104,6 +105,7 @@ internal fun ChatScreen(store: MessengerStore, router: Router, route: Route.Chat
                     openUrl(context, url)
                 }
             },
+            appCard = { app -> AppCardView(store, router, CardTarget.Card(app.cardId)) },
         )
     }
 

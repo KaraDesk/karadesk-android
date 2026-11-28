@@ -2,6 +2,12 @@
 
 All notable changes to the KaraDesk Android SDK are documented here. This project follows [Semantic Versioning](https://semver.org).
 
+## 1.4.0
+
+- Integration cards are fully interactive. Cards on the home screen and cards your team sends in a conversation show everything an integration can display: text, images, tables, lists with icons, buttons, text fields, dropdowns, choices and checkboxes. People can fill them in and tap them, and the card updates in place.
+- Integrations can open a page inside the messenger. For example, tapping the Statuspage card opens your status page without leaving your app.
+- Cards your team sends in a conversation now appear in the conversation.
+
 ## 1.3.0
 
 - Integration cards on the home screen. When a workspace adds an integration card in Settings → Messenger, like its Statuspage status, the home screen shows its title and a live summary with a colored status dot. Tapping it opens the full details in the messenger, such as incidents, scheduled maintenance and the status of each component, refreshed every minute. Links open in a Custom Tab.

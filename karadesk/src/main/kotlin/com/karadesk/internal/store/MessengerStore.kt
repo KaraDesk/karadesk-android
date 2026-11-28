@@ -10,7 +10,10 @@ import com.karadesk.internal.model.Conversation
 import com.karadesk.internal.model.ConversationPreview
 import com.karadesk.internal.model.ConversationState
 import com.karadesk.internal.model.ConversationThread
-import com.karadesk.internal.model.IntegrationScreen
+import com.karadesk.internal.model.AppCard
+import com.karadesk.internal.model.CanvasValue
+import com.karadesk.internal.model.CardTarget
+import com.karadesk.internal.model.OpenedSheet
 import com.karadesk.internal.model.InteractionResult
 import com.karadesk.internal.model.Message
 import com.karadesk.internal.model.MessageAuthor
@@ -39,6 +42,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -89,6 +93,8 @@ internal class MessengerStore(
     private val _conversations = MutableStateFlow<List<Conversation>>(emptyList())
     private val _threads = MutableStateFlow<Map<Long, List<Message>>>(emptyMap())
     private val _typing = MutableStateFlow<Map<Long, Typing>>(emptyMap())
+    private val _cards = MutableStateFlow<Map<String, AppCard>>(emptyMap())
+    val cards: StateFlow<Map<String, AppCard>> = _cards.asStateFlow()
     private val _unread = MutableStateFlow(0)
     private val _conversationsError = MutableStateFlow<KaraDeskException?>(null)
 
@@ -399,8 +405,31 @@ internal class MessengerStore(
 
     suspend fun help(request: ApiRequest) = client.send(request, null)
 
-    suspend fun integration(installId: Long): IntegrationScreen? =
-        (client.send(Requests.integration(spaceId, appId, installId), null) as? JsonObject)?.let(IntegrationScreen::from)
+    fun card(target: CardTarget): AppCard? = _cards.value[target.key]
+
+    fun seedCard(target: CardTarget, card: AppCard) {
+        if (_cards.value[target.key] == null) {
+            _cards.update { it + (target.key to card) }
+        }
+    }
+
+    private fun locale(): String? = java.util.Locale.getDefault().toLanguageTag()
+
+    private fun storeCard(target: CardTarget, json: kotlinx.serialization.json.JsonElement) {
+        (json as? JsonObject)?.let(AppCard::from)?.let { card -> _cards.update { it + (target.key to card) } }
+    }
+
+    suspend fun loadCard(target: CardTarget) = storeCard(target, authorized(Requests.viewCard(target, locale())))
+
+    suspend fun submitCard(target: CardTarget, componentId: String, values: Map<String, CanvasValue>) =
+        storeCard(target, authorized(Requests.submitCard(target, componentId, values.mapValues { it.value.toJson() }, locale())))
+
+    suspend fun openSheet(target: CardTarget, componentId: String, values: Map<String, CanvasValue>): OpenedSheet? =
+        (authorized(Requests.openSheet(target, componentId, values.mapValues { it.value.toJson() }, locale())) as? JsonObject)
+            ?.let(OpenedSheet::from)
+
+    suspend fun submitSheet(target: CardTarget, values: JsonObject) =
+        storeCard(target, authorized(Requests.submitSheet(target, values, locale())))
 
     suspend fun authorized(request: ApiRequest): kotlinx.serialization.json.JsonElement {
         val token = session().token

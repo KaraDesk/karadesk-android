@@ -72,9 +72,7 @@
     <string name="karadesk_help_load_failed">Couldn\'t load help articles</string>
     <string name="karadesk_article_load_failed">Couldn\'t load this article</string>
     <string name="karadesk_article_unavailable">This article isn\'t available.</string>
-    <string name="karadesk_integration_see_status">See the latest status</string>
     <string name="karadesk_integration_unavailable">This isn\'t available right now.</string>
-    <string name="karadesk_integration_load_failed">Couldn\'t load this</string>
     <string name="karadesk_choose_option">Choose an option above to continue</string>
     <string name="karadesk_network_error">Can\'t connect right now. Check your connection and try again.</string>
     <string name="karadesk_collections">Collections</string>

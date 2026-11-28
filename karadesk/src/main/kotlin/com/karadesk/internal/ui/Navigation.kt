@@ -24,7 +24,7 @@ internal sealed interface Route {
     data class Chat(val conversationId: Long?, val draft: String?) : Route
     data class Collection(val helpCenterId: Long, val collectionId: Long, val title: String) : Route
     data class Article(val helpCenterId: Long?, val articleId: Long) : Route
-    data class Integration(val installId: Long, val title: String) : Route
+    data class Sheet(val target: com.karadesk.internal.model.CardTarget, val sheet: com.karadesk.internal.model.OpenedSheet) : Route
 }
 
 @Stable

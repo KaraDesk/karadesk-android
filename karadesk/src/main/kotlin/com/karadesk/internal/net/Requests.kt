@@ -1,5 +1,7 @@
 package com.karadesk.internal.net
 
+import com.karadesk.internal.model.CardTarget
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -141,12 +143,35 @@ internal object Requests {
         requiresSession = false,
     )
 
-    fun integration(spaceId: String, appId: String, installId: Long) = ApiRequest(
-        HttpMethod.GET,
-        "/v1/messenger/apps/$appId/integrations/$installId",
-        query = listOf("space_id" to spaceId),
-        requiresSession = false,
-    )
+    private fun card(
+        target: CardTarget,
+        componentId: String? = null,
+        values: Map<String, JsonElement>? = null,
+        sheetValues: JsonObject? = null,
+        locale: String?,
+    ): JsonObject = buildJsonObject {
+        when (target) {
+            is CardTarget.Card -> put("card_id", target.id)
+            is CardTarget.Home -> put("home_card_id", target.id)
+        }
+        componentId?.let { put("component_id", it) }
+        values?.let { put("input_values", JsonObject(it)) }
+        sheetValues?.let { put("sheet_values", it) }
+        put("context", buildJsonObject { locale?.let { put("locale", it) } })
+    }
+
+    fun viewCard(target: CardTarget, locale: String?) =
+        ApiRequest(HttpMethod.POST, "/v1/messenger/cards/view", body = card(target, locale = locale))
+
+    fun submitCard(target: CardTarget, componentId: String, values: Map<String, JsonElement>, locale: String?) =
+        ApiRequest(HttpMethod.POST, "/v1/messenger/cards/submit", body = card(target, componentId, values, locale = locale))
+
+    fun openSheet(target: CardTarget, componentId: String, values: Map<String, JsonElement>, locale: String?) =
+        ApiRequest(HttpMethod.POST, "/v1/messenger/cards/sheet", body = card(target, componentId, values, locale = locale))
+
+    fun submitSheet(target: CardTarget, sheetValues: JsonObject, locale: String?) =
+        ApiRequest(HttpMethod.POST, "/v1/messenger/cards/sheet-submit", body = card(target, sheetValues = sheetValues, locale = locale))
+
 
     fun article(helpCenterId: Long, articleId: Long) =
         ApiRequest(HttpMethod.GET, "/v1/public/help-centers/$helpCenterId/articles/$articleId", requiresSession = false)

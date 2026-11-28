@@ -149,6 +149,15 @@ internal sealed interface MessageComponent {
         override val hidesComposer: Boolean = false,
     ) : MessageComponent
 
+    data class App(
+        override val id: String,
+        override val fallbackText: String?,
+        override val answer: ComponentAnswer?,
+        val cardId: String,
+        val name: String,
+        override val hidesComposer: Boolean = false,
+    ) : MessageComponent
+
     data class Unknown(
         override val id: String,
         override val fallbackText: String?,
@@ -202,6 +211,8 @@ internal sealed interface MessageComponent {
                     buttons = json.list("buttons", ComponentButton::from),
                     hidesComposer = hidesComposer,
                 )
+                "app" -> json.str("card_id")?.let { App(id, fallbackText, answer, it, json.str("name", ""), hidesComposer) }
+                    ?: Unknown(id, fallbackText, answer, type, hidesComposer)
                 else -> Unknown(id, fallbackText, answer, type, hidesComposer)
             }
         }

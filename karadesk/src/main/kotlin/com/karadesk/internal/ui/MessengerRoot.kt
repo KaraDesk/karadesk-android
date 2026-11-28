@@ -224,7 +224,7 @@ private fun Messenger(store: MessengerStore, router: Router, onClose: () -> Unit
                         is Route.Chat -> ChatScreen(store, router, route, onClose)
                         is Route.Collection -> CollectionScreen(store, router, route, onClose)
                         is Route.Article -> ArticleScreen(store, router, route, onClose)
-                        is Route.Integration -> IntegrationScreen(store, router, route, onClose)
+                        is Route.Sheet -> SheetScreen(store, router, route, onClose)
                     }
                 }
             }

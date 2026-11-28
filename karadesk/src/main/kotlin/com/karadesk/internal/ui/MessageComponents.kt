@@ -68,6 +68,7 @@ internal class ComponentHandlers(
     val interact: suspend (Message, String, String?, JsonPrimitive?) -> String?,
     val interactInBackground: (Message, String, String) -> Unit,
     val openArticle: (ComponentArticle) -> Unit,
+    val appCard: @Composable (MessageComponent.App) -> Unit = {},
 )
 
 @Stable
@@ -96,6 +97,14 @@ internal fun MessageComponentsView(message: Message, handlers: ComponentHandlers
                 is MessageComponent.Articles -> ArticlesComponent(component, handlers)
                 is MessageComponent.Input -> InputComponent(message, component, handlers)
                 is MessageComponent.Card -> CardComponent(message, component, handlers)
+                is MessageComponent.App -> Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(componentShape)
+                        .background(KaraDeskTheme.palette.card)
+                        .border(1.dp, KaraDeskTheme.palette.cardBorder, componentShape)
+                        .padding(16.dp),
+                ) { handlers.appCard(component) }
                 is MessageComponent.Unknown -> component.fallbackText?.let { FallbackBubble(it) }
             }
         }

@@ -155,10 +155,8 @@ internal sealed interface HomeCard {
         override val id: String,
         val installId: Long,
         val title: String,
-        val summary: Summary?,
-    ) : HomeCard {
-        data class Summary(val title: String, val subtitle: String?, val tone: CanvasTone)
-    }
+        val card: AppCard,
+    ) : HomeCard
 
     data class ArticleLink(val id: Long, val title: String)
 
@@ -192,11 +190,7 @@ internal sealed interface HomeCard {
                         id = id,
                         installId = json.long("install_id") ?: return null,
                         title = json.str("title")?.takeIf { it.isNotEmpty() } ?: name,
-                        summary = json.obj("summary")?.let { summary ->
-                            summary.str("title")?.let {
-                                Integration.Summary(it, summary.str("subtitle"), CanvasTone.from(summary.str("tone")))
-                            }
-                        },
+                        card = AppCard.from(json).copy(name = name),
                     )
                 }
                 else -> null
